@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEET Progress Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .chapter-card { transition: all 0.3s; }
+    .chapter-card:hover { transform: translateY(-4px); }
+    .welcome-bg {
+      background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)), url('https://picsum.photos/id/1015/1920/1080') center/cover no-repeat fixed;
+    }
+    .cursive { font-family: 'Dancing Script', cursive; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <!-- Welcome Screen -->
+  <div id="welcomeScreen" class="welcome-bg fixed inset-0 flex items-center justify-center z-50">
+    <div class="text-center px-6 max-w-2xl">
+      <div class="mb-8"><i class="fas fa-sparkles text-6xl text-purple-400 animate-pulse"></i></div>
+      <h1 class="cursive text-7xl md:text-8xl text-white mb-4 tracking-wide drop-shadow-lg">Welcome Dr. Nidhi ✨</h1>
+      <p class="cursive text-4xl md:text-5xl text-purple-200 mb-12">Let’s track your progress...</p>
+
+      <div class="bg-black/40 backdrop-blur-md rounded-3xl p-8 mb-12 max-w-lg mx-auto border border-purple-500/30">
+        <p id="quoteText" class="italic text-xl md:text-2xl text-purple-100 leading-relaxed"></p>
+        <p id="quoteAuthor" class="text-sm text-purple-300 mt-4"></p>
+      </div>
+
+      <button onclick="startTracker()" 
+              class="px-12 py-6 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-3xl text-2xl font-medium flex items-center gap-4 mx-auto transition-all active:scale-95">
+        Continue to Dashboard <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Tracker -->
+  <div id="mainTracker" class="hidden max-w-7xl mx-auto p-4">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">NEET Progress Tracker</h1>
+      <div class="flex items-center gap-6">
+        <div id="currentDate" class="text-lg font-medium text-gray-300"></div>
+        <button onclick="resetAllData()" class="px-5 py-2 bg-red-600 hover:bg-red-700 rounded-2xl text-sm flex items-center gap-2">
+          <i class="fas fa-trash"></i> Reset All
+        </button>
+      </div>
+    </div>
+
+    <!-- Study Hours Section -->
+    <div class="bg-gray-900 rounded-3xl p-6 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="block text-sm text-gray-400 mb-2">Today's Study Hours</label>
+          <input id="todayHours" type="number" step="0.5" min="0" placeholder="e.g. 7.5" 
+                 class="w-full bg-gray-800 text-white px-5 py-4 rounded-3xl text-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </div>
+        <div>
+          <label class="block text-sm text-gray-400 mb-2">Weekly Average</label>
+          <div id="weeklyAverage" class="text-4xl font-bold text-emerald-400">0.0 hrs</div>
+          <p class="text-xs text-gray-500">Last 7 days average</p>
+        </div>
+        <div class="flex items-end">
+          <button onclick="saveTodayHours()" 
+                  class="w-full py-4 bg-purple-600 hover:bg-purple-700 rounded-3xl text-lg font-medium">
+            Save Today's Hours
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Progress -->
+    <div id="overallProgress" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8"></div>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+      <!-- Subjects -->
+      <div class="lg:w-72 bg-gray-900 rounded-3xl p-4 h-fit sticky top-4">
+        <div onclick="selectSubject(0)" class="subject-btn flex items-center gap-3 px-5 py-4 rounded-2xl mb-2 cursor-pointer bg-blue-600 text-white" id="btn-0"><i class="fas fa-atom"></i> Physics</div>
+        <div onclick="selectSubject(1)" class="subject-btn flex items-center gap-3 px-5 py-4 rounded-2xl mb-2 cursor-pointer" id="btn-1"><i class="fas fa-flask"></i> Physical Chemistry</div>
+        <div onclick="selectSubject(2)" class="subject-btn flex items-center gap-3 px-5 py-4 rounded-2xl mb-2 cursor-pointer" id="btn-2"><i class="fas fa-table"></i> Inorganic Chemistry</div>
+        <div onclick="selectSubject(3)" class="subject-btn flex items-center gap-3 px-5 py-4 rounded-2xl mb-2 cursor-pointer" id="btn-3"><i class="fas fa-vial"></i> Organic Chemistry</div>
+        <div onclick="selectSubject(4)" class="subject-btn flex items-center gap-3 px-5 py-4 rounded-2xl mb-2 cursor-pointer" id="btn-4"><i class="fas fa-seedling"></i> Botany</div>
+        <div onclick="selectSubject(5)" class="subject-btn flex items-center gap-3 px-5 py-4 rounded-2xl cursor-pointer" id="btn-5"><i class="fas fa-dna"></i> Zoology</div>
+      </div>
+
+      <!-- Chapters -->
+      <div class="flex-1 bg-gray-900 rounded-3xl p-6">
+        <h2 id="subjectTitle" class="text-3xl font-semibold mb-6">Physics</h2>
+        <div id="chaptersContainer" class="space-y-8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+    <div onclick="event.stopImmediatePropagation()" class="bg-gray-900 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-auto p-6">
+      <h3 id="modalChapterName" class="text-2xl font-bold mb-6"></h3>
+      <div id="tasksContainer" class="space-y-3"></div>
+      <div class="mt-8 flex justify-end">
+        <button onclick="closeModal()" class="px-8 py-3 bg-gray-700 hover:bg-gray-600 rounded-2xl">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rishikesh Celebration Popup -->
+  <div id="rishikeshPopup" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[60]">
+    <div class="bg-gray-900 rounded-3xl max-w-md w-full mx-4 overflow-hidden">
+      <img id="rishikeshImage" src="https://picsum.photos/id/1015/800/600" alt="Rishikesh" class="w-full h-64 object-cover">
+      <div class="p-8 text-center">
+        <h2 class="text-3xl font-bold text-emerald-400 mb-3">1 step closer to Rishikesh! 🌿</h2>
+        <p class="text-gray-300 text-lg">Bahut badhiya Nidhi! Yeh chapter pura ho gaya.</p>
+        <p class="text-sm text-gray-400 mt-6">Keep going... Rishikesh is waiting for you! ✨</p>
+      </div>
+      <div class="p-6 border-t border-gray-700">
+        <button onclick="closeRishikeshPopup()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 rounded-2xl text-lg font-medium">
+          Continue Journey
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const data = {
+      physics: { name: "Physics",
+        class11: ["Basic math", "Vector", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Circular motion", "Work, Energy and Power", "Centre of mass", "Rotational Motion", "Gravitation", "Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Thermal Properties of Matter", "Thermodynamics", "Kinetic Theory", "Oscillations", "Waves"],
+        class12: ["Electric Charges and Fields", "Electrostatic Potential and Capacitance", "Current Electricity", "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves", "Ray Optics and Optical Instruments", "Wave Optics", "Dual Nature of Radiation and Matter", "Atoms", "Nuclei", "Semiconductor Electronics"]
+      },
+      physicalChemistry: { name: "Physical Chemistry",
+        class11: ["Some Basic Concepts of Chemistry", "Structure of Atom",  "Thermodynamics", "chemical Equilibrium", “ionic equilibrium “, "Redox Reactions"],
+        class12: ["Solutions", "Electrochemistry", "Chemical Kinetics", ]
+      },
+      inorganicChemistry: { name: "Inorganic Chemistry",
+        class11: ["Classification of Elements and Periodicity", “Chemical Bonding and Molecular Structure"],
+        class12: ["p-Block Elements", "d and f Block Elements", "Coordination Compounds", “salt analysis “]
+      },
+      organicChemistry: { name: "Organic Chemistry",
+        class11: ["IUPAC", “GOC”, “ISOMERISM “, “Hydrocarbons"],
+        class12: ["Haloalkanes and Haloarenes", "Alcohols, Phenols and Ethers", "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules", “Purification and characterisation of Organic Compounds”
+]
+      },
+      botany: { name: "Botany",
+        class11: ["The Living World", "Biological Classification, "Plant Kingdom", "Morphology of Flowering Plants", "Anatomy of Flowering Plants", "Cell - The Unit of Life", "Cell Cycle and Cell Division", "Photosynthesis in Higher Plants", "Respiration in Plants", "Plant Growth and Development"],
+        class12: ["Sexual Reproduction in Flowering  Plants", "Principles of Inheritance and Variation", "Molecular Basis of Inheritance", "Microbes in Human Welfare", "Organisms and Populations", "Ecosystem", "Biodiversity and Conservation"]
+      },
+      zoology: { name: "Zoology",
+        class11: ["Animal Kingdom", "Structural Organisation in Animals", "Biomolecules", "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products and their Elimination", "Locomotion and Movement", "Neural Control and Coordination", "Chemical Coordination and Integration"],
+        class12: ["Human Reproduction", "Reproductive Health", "Biotechnology - Principle and Processes", "Biotechnology and its Applications", "Evolution", "Human Health and Disease"]
+      }
+    };
+
+    let progress = {};
+    let studyLogs = {};
+    let currentSubject = 0;
+    let currentKey = "";
+
+    const otherTasks = ["Lecture Notes", "DPP"];
+    const revisionTasks = ["Revision 1", "Revision 2", "Revision 3", "Revision 4"];
+    const testTasks = ["Test 1", "Test 2", "Test 3", "Test 4", "Test 5", "Test 6"];
+
+    const quotes = [
+      { text: "Doubt kills more dreams than failure ever will.", author: "— Unknown" },
+      { text: "Success is the sum of small efforts, repeated day in and day out.", author: "— Robert Collier" },
+      { text: "It always seems impossible until it’s done.", author: "— Nelson Mandela" },
+      { text: "Every question you solve brings you one step closer to your white coat.", author: "— For Dr. Nidhi" },
+      { text: "Don’t stop when you’re tired. Stop when you’re done.", author: "— Unknown" }
+    ];
+
+    const rishikeshImages = [
+      "https://picsum.photos/id/1015/800/600",
+      "https://picsum.photos/id/133/800/600",
+      "https://picsum.photos/id/201/800/600"
+    ];
+
+    function loadProgress() {
+      const saved = localStorage.getItem("neetProgress");
+      progress = saved ? JSON.parse(saved) : {};
+    }
+
+    function saveProgress() {
+      localStorage.setItem("neetProgress", JSON.stringify(progress));
+    }
+
+    function loadStudyLogs() {
+      const saved = localStorage.getItem("neetStudyLogs");
+      studyLogs = saved ? JSON.parse(saved) : {};
+    }
+
+    function saveStudyLogs() {
+      localStorage.setItem("neetStudyLogs", JSON.stringify(studyLogs));
+      updateWeeklyAverage();
+    }
+
+    function getKey(subject, chapter) {
+      return `${subject}-${chapter}`;
+    }
+
+    function getTodayDateKey() {
+      const today = new Date();
+      return today.toISOString().split('T')[0];
+    }
+
+    function calculateProgress(subject, chapter) {
+      const key = getKey(subject, chapter);
+      if (!progress[key]) return 0;
+      const total = otherTasks.length + revisionTasks.length + testTasks.length;
+      let done = 0;
+      Object.values(progress[key]).forEach(v => { if (v === true || typeof v === 'number') done++; });
+      return Math.round((done / total) * 100);
+    }
+
+    function updateCurrentDate() {
+      const dateEl = document.getElementById("currentDate");
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      dateEl.textContent = now.toLocaleDateString('en-IN', options);
+    }
+
+    function saveTodayHours() {
+      const hours = parseFloat(document.getElementById("todayHours").value);
+      if (isNaN(hours) || hours < 0) {
+        alert("Valid hours daalo (jaise 6.5)");
+        return;
+      }
+      const todayKey = getTodayDateKey();
+      studyLogs[todayKey] = hours;
+      saveStudyLogs();
+      alert(`Today's ${hours} hours saved successfully!`);
+    }
+
+    function updateWeeklyAverage() {
+      const dates = Object.keys(studyLogs).sort().reverse();
+      let total = 0;
+      let count = 0;
+      for (let i = 0; i < dates.length && count < 7; i++) {
+        total += studyLogs[dates[i]];
+        count++;
+      }
+      const avg = count > 0 ? (total / count).toFixed(1) : "0.0";
+      document.getElementById("weeklyAverage").textContent = `${avg} hrs`;
+    }
+
+    function showRishikeshCelebration() {
+      const randomImg = rishikeshImages[Math.floor(Math.random() * rishikeshImages.length)];
+      document.getElementById("rishikeshImage").src = randomImg;
+      document.getElementById("rishikeshPopup").classList.remove("hidden");
+    }
+
+    function closeRishikeshPopup() {
+      document.getElementById("rishikeshPopup").classList.add("hidden");
+    }
+
+    function renderOverallProgress() {
+      const container = document.getElementById("overallProgress");
+      let html = '';
+      Object.keys(data).forEach(subKey => {
+        const sub = data[subKey];
+        let totalCh = (sub.class11 ? sub.class11.length : 0) + (sub.class12 ? sub.class12.length : 0);
+        let sum = 0;
+        if (sub.class11) sub.class11.forEach(ch => sum += calculateProgress(subKey, ch));
+        if (sub.class12) sub.class12.forEach(ch => sum += calculateProgress(subKey, ch));
+        const avg = totalCh ? Math.round(sum / totalCh) : 0;
+        html += `
+          <div class="bg-gray-900 rounded-3xl p-5">
+            <div class="flex justify-between text-sm mb-2">
+              <span class="font-medium">${sub.name}</span>
+              <span class="font-mono">${avg}%</span>
+            </div>
+            <div class="h-2.5 bg-gray-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-500 to-purple-500" style="width:${avg}%"></div>
+            </div>
+          </div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderChapters(subKey) {
+      const sub = data[subKey];
+      let html = '';
+
+      if (sub.class11 && sub.class11.length > 0) {
+        html += `<h3 class="text-xl font-medium mb-4 text-blue-400">Class 11</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+        sub.class11.forEach(ch => {
+          const perc = calculateProgress(subKey, ch);
+          const isComplete = perc === 100;
+          html += `
+            <div onclick="openChapter('${subKey}', '${ch}')" class="chapter-card ${isComplete ? 'border-2 border-emerald-500 bg-gray-800' : 'bg-gray-800 hover:bg-gray-700'} p-5 rounded-3xl cursor-pointer">
+              <div class="flex justify-between items-start">
+                <div class="font-medium">${ch}</div>
+                ${isComplete ? '<i class="fas fa-check-circle text-emerald-500 text-2xl"></i>' : ''}
+              </div>
+              <div class="mt-4 h-3 bg-gray-700 rounded-3xl overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-blue-500 transition-all" style="width: ${perc}%"></div>
+              </div>
+              <div class="text-xs font-mono text-right mt-1">${perc}%</div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (sub.class12 && sub.class12.length > 0) {
+        html += `<h3 class="text-xl font-medium mt-10 mb-4 text-purple-400">Class 12</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+        sub.class12.forEach(ch => {
+          const perc = calculateProgress(subKey, ch);
+          const isComplete = perc === 100;
+          html += `
+            <div onclick="openChapter('${subKey}', '${ch}')" class="chapter-card ${isComplete ? 'border-2 border-emerald-500 bg-gray-800' : 'bg-gray-800 hover:bg-gray-700'} p-5 rounded-3xl cursor-pointer">
+              <div class="flex justify-between items-start">
+                <div class="font-medium">${ch}</div>
+                ${isComplete ? '<i class="fas fa-check-circle text-emerald-500 text-2xl"></i>' : ''}
+              </div>
+              <div class="mt-4 h-3 bg-gray-700 rounded-3xl overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-blue-500 transition-all" style="width: ${perc}%"></div>
+              </div>
+              <div class="text-xs font-mono text-right mt-1">${perc}%</div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+      document.getElementById("chaptersContainer").innerHTML = html;
+    }
+
+    function openChapter(subject, chapter) {
+      currentKey = getKey(subject, chapter);
+      document.getElementById("modalChapterName").textContent = chapter;
+      let html = `<p class="text-gray-400 mb-5">Mark your progress for this chapter:</p>`;
+
+      otherTasks.forEach(task => {
+        const checked = progress[currentKey] && progress[currentKey][task] ? 'checked' : '';
+        html += `<label class="flex items-center justify-between bg-gray-800 px-6 py-4 rounded-3xl cursor-pointer hover:bg-gray-700"><span>${task}</span><input type="checkbox" ${checked} onchange="toggleTask('${task}', this.checked)" class="w-5 h-5 accent-blue-500"></label>`;
+      });
+
+      html += `<div class="mt-6 mb-2 text-sm font-medium text-emerald-400">Revisions</div>`;
+      revisionTasks.forEach(task => {
+        const checked = progress[currentKey] && progress[currentKey][task] ? 'checked' : '';
+        html += `<label class="flex items-center justify-between bg-gray-800 px-6 py-4 rounded-3xl cursor-pointer hover:bg-gray-700"><span>${task}</span><input type="checkbox" ${checked} onchange="toggleTask('${task}', this.checked)" class="w-5 h-5 accent-emerald-500"></label>`;
+      });
+
+      html += `<div class="mt-6 mb-2 text-sm font-medium text-rose-400">Tests (Score out of 720)</div>`;
+      testTasks.forEach(task => {
+        const checked = progress[currentKey] && progress[currentKey][task] ? 'checked' : '';
+        const score = progress[currentKey] && progress[currentKey][task + '_score'] !== undefined ? ` <span class="text-rose-400">(${progress[currentKey][task + '_score']}/720)</span>` : '';
+        html += `<label class="flex items-center justify-between bg-gray-800 px-6 py-4 rounded-3xl cursor-pointer hover:bg-gray-700"><span>${task}${score}</span><input type="checkbox" ${checked} onchange="handleTestClick('${task}', this)" class="w-5 h-5 accent-rose-500"></label>`;
+      });
+
+      document.getElementById("tasksContainer").innerHTML = html;
+      document.getElementById("modal").classList.remove("hidden");
+    }
+
+    function toggleTask(task, checked) {
+      if (!progress[currentKey]) progress[currentKey] = {};
+      progress[currentKey][task] = checked;
+      saveProgress();
+
+      const perc = calculateProgress(currentKey.split('-')[0], currentKey.split('-').slice(1).join('-'));
+      if (perc === 100) {
+        showRishikeshCelebration();
+      }
+
+      renderOverallProgress();
+      renderChapters(Object.keys(data)[currentSubject]);
+    }
+
+    function handleTestClick(task, checkbox) {
+      if (!progress[currentKey]) progress[currentKey] = {};
+      if (checkbox.checked) {
+        const scoreInput = prompt(`"${task}" mein kitne marks aaye?\n(Out of 720)\nNumber daalo (jaise 542):`);
+        const score = parseFloat(scoreInput);
+        if (!isNaN(score) && score >= 0 && score <= 720) {
+          progress[currentKey][task] = true;
+          progress[currentKey][task + '_score'] = Math.round(score);
+        } else {
+          alert("Valid score daalo (0 - 720)");
+          checkbox.checked = false;
+          return;
+        }
+      } else {
+        progress[currentKey][task] = false;
+        delete progress[currentKey][task + '_score'];
+      }
+      saveProgress();
+      renderOverallProgress();
+      renderChapters(Object.keys(data)[currentSubject]);
+      openChapter(currentKey.split('-')[0], currentKey.split('-').slice(1).join('-'));
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.add("hidden");
+      renderOverallProgress();
+      renderChapters(Object.keys(data)[currentSubject]);
+    }
+
+    function selectSubject(index) {
+      currentSubject = index;
+      const keys = Object.keys(data);
+      document.querySelectorAll('.subject-btn').forEach((btn, i) => {
+        btn.classList.toggle('bg-blue-600', i === index);
+        btn.classList.toggle('text-white', i === index);
+      });
+      document.getElementById("subjectTitle").textContent = data[keys[index]].name;
+      renderChapters(keys[index]);
+    }
+
+    function resetAllData() {
+      if (confirm("Pura progress delete karna hai?")) {
+        localStorage.removeItem("neetProgress");
+        localStorage.removeItem("neetStudyLogs");
+        progress = {};
+        studyLogs = {};
+        document.getElementById("todayHours").value = "";
+        updateWeeklyAverage();
+        renderOverallProgress();
+        renderChapters(Object.keys(data)[currentSubject]);
+        alert("Sab reset ho gaya! Fresh start karo 🔥");
+      }
+    }
+
+    function showRandomQuote() {
+      const random = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById("quoteText").textContent = `"${random.text}"`;
+      document.getElementById("quoteAuthor").textContent = random.author;
+    }
+
+    function startTracker() {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("mainTracker").classList.remove("hidden");
+      updateCurrentDate();
+      updateWeeklyAverage();
+      renderOverallProgress();
+      selectSubject(0);
+    }
+
+    // Initialize
+    loadProgress();
+    loadStudyLogs();
+    showRandomQuote();
+  </script>
+</body>
+</html>
